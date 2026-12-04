@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routes import health_routes
+from app.routes import auth_routes, health_routes
 
 app = FastAPI(
     title="Re-Cycle DF API",
@@ -8,7 +8,6 @@ app = FastAPI(
     version="1.0.0",
 )
 
-# Libera requisições do Front-End rodando localmente (HTML/JS puros)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -17,5 +16,5 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Registro das rotas
 app.include_router(health_routes.router)
+app.include_router(auth_routes.router)

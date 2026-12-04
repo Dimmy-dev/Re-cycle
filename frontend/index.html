@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Re-Cycle DF — Coleta Seletiva e Cupons Locais no Distrito Federal</title>
+  <meta name="description" content="Plataforma web mobile-first que conecta cidadãos, catadores e comércios parceiros do Distrito Federal em um fluxo transparente de coleta seletiva e cupons locais.">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'canvas-bg': '#F8FAFC',
+            'neutral-bg': '#404547',
+            'card-surface': '#FFFFFF',
+            'deep-slate': '#0F172A',
+            'neutral-slate': '#7F8B91',
+            'muted-ink': '#475569',
+            'recycle-green': '#3EA949',
+            'recycle-green-hover': '#34943E',
+            'sage-green': '#5F9A6D',
+            'on-primary-white': '#FFFFFF',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'md': '8px',
+            'lg': '8px',
+          },
+          fontFamily: {
+            'display': ['"Mulish"', 'sans-serif'],
+            'body': ['"Lato"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;family=Mulish:wght@700;900&amp;display=swap" rel="stylesheet">
+  <style id="hero-bg-tuning">
+    :root {
+      /* MOBILE (< 768px) */
+      --hero-bg-x-mobile: 1vw;
+      --hero-bg-y-mobile: -10vh;
+      --hero-bg-scale-mobile: 3;
+      --hero-bg-opacity-mobile: 0.25;
+
+      /* DESKTOP (>= 768px) */
+      --hero-bg-x-desktop: -1vw;
+      --hero-bg-y-desktop: 20vh;
+      --hero-bg-scale-desktop: 1.4;
+      --hero-bg-opacity-desktop: 0.15;
+
+      --hero-bg-x: var(--hero-bg-x-mobile);
+      --hero-bg-y: var(--hero-bg-y-mobile);
+      --hero-bg-scale: var(--hero-bg-scale-mobile);
+      --hero-bg-opacity: var(--hero-bg-opacity-mobile);
+
+      /* BackgroundGradientAnimation — paleta Re-Cycle (#5F9A6D, #4FA25B, #3EA949) */
+      --first-color: 95, 154, 109;
+      --second-color: 79, 162, 91;
+      --third-color: 62, 169, 73;
+      --fourth-color: 95, 154, 109;
+      --fifth-color: 62, 169, 73;
+      --pointer-color: 79, 162, 91;
+      --grad-size: 75%;
+    }
+
+    @media (min-width: 768px) {
+      :root {
+        --hero-bg-x: var(--hero-bg-x-desktop);
+        --hero-bg-y: var(--hero-bg-y-desktop);
+        --hero-bg-scale: var(--hero-bg-scale-desktop);
+        --hero-bg-opacity: var(--hero-bg-opacity-desktop);
+      }
+    }
+
+    .hero-brasilia-layer {
+      transform: translate(var(--hero-bg-x), var(--hero-bg-y)) scale(var(--hero-bg-scale));
+      transform-origin: center bottom;
+      opacity: var(--hero-bg-opacity);
+    }
+
+    @keyframes moveHorizontal {
+      0% { transform: translateX(-45%) translateY(-10%); }
+      50% { transform: translateX(45%) translateY(10%); }
+      100% { transform: translateX(-45%) translateY(-10%); }
+    }
+
+    @keyframes moveInCircle {
+      0% { transform: rotate(0deg); }
+      50% { transform: rotate(180deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes moveVertical {
+      0% { transform: translateY(-45%); }
+      50% { transform: translateY(45%); }
+      100% { transform: translateY(-45%); }
+    }
+
+    .gradients-container {
+      filter: blur(48px);
+      opacity: 0.36;
+    }
+
+    .grad-blob {
+      position: absolute;
+      width: var(--grad-size);
+      height: var(--grad-size);
+      top: calc(50% - var(--grad-size) / 2);
+      left: calc(50% - var(--grad-size) / 2);
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+
+    .grad-g1 {
+      background: radial-gradient(circle at center, rgba(var(--first-color), 0.85) 0, rgba(var(--first-color), 0) 55%) no-repeat;
+      transform-origin: center center;
+      animation: moveVertical 30s ease infinite;
+    }
+
+    .grad-g2 {
+      background: radial-gradient(circle at center, rgba(var(--second-color), 0.8) 0, rgba(var(--second-color), 0) 55%) no-repeat;
+      transform-origin: calc(50% - 320px);
+      animation: moveInCircle 20s reverse infinite;
+    }
+
+    .grad-g3 {
+      background: radial-gradient(circle at center, rgba(var(--third-color), 0.8) 0, rgba(var(--third-color), 0) 55%) no-repeat;
+      transform-origin: calc(50% + 320px);
+      animation: moveInCircle 40s linear infinite;
+    }
+
+    .grad-g4 {
+      background: radial-gradient(circle at center, rgba(var(--fourth-color), 0.7) 0, rgba(var(--fourth-color), 0) 55%) no-repeat;
+      transform-origin: calc(50% - 180px);
+      animation: moveHorizontal 40s ease infinite;
+    }
+
+    .grad-g5 {
+      background: radial-gradient(circle at center, rgba(var(--fifth-color), 0.75) 0, rgba(var(--fifth-color), 0) 55%) no-repeat;
+      transform-origin: calc(50% - 500px) calc(50% + 500px);
+      animation: moveInCircle 24s ease infinite;
+    }
+
+    .grad-pointer {
+      position: absolute;
+      width: 60vw;
+      height: 60vw;
+      max-width: 640px;
+      max-height: 640px;
+      top: -30vw;
+      left: -30vw;
+      background: radial-gradient(circle at center, rgba(var(--pointer-color), 0.65) 0, rgba(var(--pointer-color), 0) 55%) no-repeat;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-canvas-bg text-deep-slate font-body antialiased overflow-x-hidden relative">
+
+  <!-- BackgroundGradientAnimation (#5F9A6D, #4FA25B, #3EA949) sobre a área clara -->
+  <div id="gradient-bg-container" aria-hidden="true" class="fixed inset-0 w-full h-full overflow-hidden pointer-events-none z-0">
+    <div class="gradients-container relative w-full h-full">
+      <div class="grad-blob grad-g1"></div>
+      <div class="grad-blob grad-g2"></div>
+      <div class="grad-blob grad-g3"></div>
+      <div class="grad-blob grad-g4"></div>
+      <div class="grad-blob grad-g5"></div>
+      <div id="gradient-pointer" class="grad-pointer"></div>
+    </div>
+  </div>
+
+  <!-- 1. Header na cor primária (#3EA949) com Login no canto direito superior -->
+  <header class="sticky top-0 z-30 w-full bg-recycle-green text-on-primary-white border-b border-deep-slate/10">
+    <div class="w-full max-w-6xl mx-auto px-4 md:px-8 py-3 flex items-center justify-between gap-4">
+      <a href="./index.html" class="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary-white rounded">
+        <svg class="size-6 text-on-primary-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"></path>
+          <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"></path>
+          <path d="m14 16-3 3 3 3"></path>
+          <path d="M8.293 13.596 7.196 9.5 3.1 10.598"></path>
+          <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"></path>
+          <path d="m13.378 9.633 4.096 1.098 1.097-4.096"></path>
+        </svg>
+        <span class="font-display font-black text-xl md:text-2xl text-on-primary-white">Re-Cycle DF</span>
+      </a>
+
+      <nav aria-label="Navegação principal" class="flex items-center gap-4 md:gap-6">
+        <a href="#como-funciona" class="hidden md:inline-block text-sm font-bold text-on-primary-white/90 hover:text-on-primary-white transition-colors duration-150">Como funciona</a>
+        <a href="#perfis" class="hidden md:inline-block text-sm font-bold text-on-primary-white/90 hover:text-on-primary-white transition-colors duration-150">Para quem é</a>
+        <a href="#materiais" class="hidden md:inline-block text-sm font-bold text-on-primary-white/90 hover:text-on-primary-white transition-colors duration-150">Pontuação</a>
+        <a href="./login.html" class="min-h-[44px] px-5 bg-card-surface hover:bg-canvas-bg text-deep-slate font-bold text-sm rounded inline-flex items-center justify-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-slate focus-visible:ring-offset-2 focus-visible:ring-offset-recycle-green cursor-pointer">
+          Login
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- 2. Hero Assimétrico (Fundo grafite #404547 + silhueta de Brasília sutil) -->
+    <section class="relative bg-neutral-bg text-on-primary-white overflow-hidden border-b border-deep-slate/20">
+      <img src="./assets/bg-brasilia.jpg" alt="" aria-hidden="true"
+        class="hero-brasilia-layer absolute inset-0 w-full h-full object-contain object-bottom mix-blend-screen pointer-events-none select-none">
+
+      <div class="relative z-10 w-full max-w-6xl mx-auto px-4 md:px-8 py-12 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div class="lg:col-span-7 flex flex-col items-start gap-5">
+          <h1 class="font-display font-black text-3xl sm:text-4xl lg:text-5xl leading-tight text-balance text-on-primary-white">
+            Reciclagem com valor real para quem separa e renda integral para quem coleta.
+          </h1>
+
+          <p class="text-base md:text-lg text-on-primary-white/85 max-w-[60ch] leading-relaxed text-pretty">
+            O Re-Cycle DF conecta moradores, comércios parceiros e catadores no Distrito Federal. Você registra o material limpo, o catador coleta sem pagar nenhuma taxa à plataforma e seus pontos viram cupons no comércio local.
+          </p>
+
+          <div class="pt-2 flex flex-wrap items-center gap-4 w-full sm:w-auto">
+            <a href="./login.html" class="min-h-[48px] w-full sm:w-auto px-7 bg-recycle-green hover:bg-recycle-green-hover text-on-primary-white font-bold text-base rounded inline-flex items-center justify-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-bg cursor-pointer">
+              Entrar no Re-Cycle DF
+            </a>
+            <a href="#como-funciona" class="min-h-[48px] w-full sm:w-auto px-5 border border-on-primary-white/35 hover:border-on-primary-white text-on-primary-white font-bold text-base rounded inline-flex items-center justify-center transition-colors duration-150 cursor-pointer">
+              Ver como funciona
+            </a>
+          </div>
+
+          <dl class="pt-4 mt-2 border-t border-on-primary-white/15 w-full grid grid-cols-3 gap-4 tabular-nums">
+            <div>
+              <dt class="text-xs text-on-primary-white/75">Taxa ao catador</dt>
+              <dd class="font-display font-black text-xl md:text-2xl text-on-primary-white mt-0.5">0%</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-on-primary-white/75">Materiais aceitos</dt>
+              <dd class="font-display font-black text-xl md:text-2xl text-on-primary-white mt-0.5">5 tipos</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-on-primary-white/75">Regiões iniciais</dt>
+              <dd class="font-display font-black text-xl md:text-2xl text-on-primary-white mt-0.5">4 RAs DF</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="lg:col-span-5">
+          <figure class="rounded overflow-hidden border border-on-primary-white/20 bg-deep-slate/30">
+            <img src="./assets/hero-reciclagem.jpg" alt="Materiais recicláveis limpos organizados em torno do símbolo da reciclagem" fetchpriority="high" loading="eager"
+              class="w-full aspect-[16/10] object-cover block">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Como Funciona (3 passos limpos, sem texto laranja ou fonte mono) -->
+    <section id="como-funciona" class="w-full bg-transparent">
+      <div class="w-full max-w-6xl mx-auto px-4 md:px-8 py-14 md:py-20">
+      <div class="max-w-2xl mb-10">
+        <p class="text-sm font-bold text-sage-green mb-2">Como funciona</p>
+        <h2 class="font-display font-black text-2xl md:text-3xl text-deep-slate text-balance">
+          Três passos simples, sem intermediários financeiros no app.
+        </h2>
+      </div>
+
+      <ol class="grid grid-cols-1 md:grid-cols-3 gap-8 border-t border-neutral-slate/30 pt-8">
+        <li class="flex flex-col gap-3">
+          <div class="flex items-center gap-3">
+            <span class="size-8 rounded bg-recycle-green text-on-primary-white font-display font-black text-sm inline-flex items-center justify-center shrink-0 tabular-nums">1</span>
+            <h3 class="font-display font-bold text-lg text-deep-slate text-balance">Descarte limpo</h3>
+          </div>
+          <p class="text-base text-muted-ink leading-relaxed text-pretty">
+            O cidadão ou comércio registra o tipo de material reciclável limpo, o peso estimado em quilos, a Região Administrativa do DF e o endereço de retirada.
+          </p>
+        </li>
+
+        <li class="flex flex-col gap-3 md:border-l md:border-neutral-slate/25 md:pl-8">
+          <div class="flex items-center gap-3">
+            <span class="size-8 rounded bg-recycle-green text-on-primary-white font-display font-black text-sm inline-flex items-center justify-center shrink-0 tabular-nums">2</span>
+            <h3 class="font-display font-bold text-lg text-deep-slate text-balance">Coleta pelo catador</h3>
+          </div>
+          <p class="text-base text-muted-ink leading-relaxed text-pretty">
+            O catador filtra as coletas disponíveis na sua região, vê a estimativa real de ganho no ferro-velho em reais e confirma a retirada limpa em um clique.
+          </p>
+        </li>
+
+        <li class="flex flex-col gap-3 md:border-l md:border-neutral-slate/25 md:pl-8">
+          <div class="flex items-center gap-3">
+            <span class="size-8 rounded bg-recycle-green text-on-primary-white font-display font-black text-sm inline-flex items-center justify-center shrink-0 tabular-nums">3</span>
+            <h3 class="font-display font-bold text-lg text-deep-slate text-balance">Pontos e cupons</h3>
+          </div>
+          <p class="text-base text-muted-ink leading-relaxed text-pretty">
+            Ao concluir a coleta, os pontos entram automaticamente na conta do gerador para resgatar cupons de desconto em cafés e restaurantes parceiros.
+          </p>
+        </li>
+      </ol>
+      </div>
+    </section>
+
+    <!-- 4. Os 3 Perfis do Ecossistema (Layout Editorial Alternado / Zig-Zag, sem caixinhas AI) -->
+    <section id="perfis" class="w-full bg-card-surface/55 border-y border-neutral-slate/25 py-14 md:py-20">
+      <div class="w-full max-w-6xl mx-auto px-4 md:px-8 flex flex-col gap-16 md:gap-20">
+        <div class="max-w-2xl">
+          <p class="text-sm font-bold text-sage-green mb-2">Para quem é</p>
+          <h2 class="font-display font-black text-2xl md:text-3xl text-deep-slate text-balance">
+            Cada perfil tem um painel pensado para a sua rotina real.
+          </h2>
+        </div>
+
+        <!-- Bloco A: Cidadão (PF) -->
+        <article class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-6 flex flex-col gap-4 order-2 md:order-1">
+            <p class="text-sm font-bold text-sage-green">Cidadão (Pessoa Física)</p>
+            <h3 class="font-display font-black text-2xl text-deep-slate text-balance">
+              Separe em casa e transforme recicláveis em descontos locais
+            </h3>
+            <p class="text-base text-muted-ink leading-relaxed text-pretty">
+              Sem burocracia nem balança obrigatória: basta separar plástico, vidro, papelão ou alumínio limpos, informar o peso aproximado e acompanhar seu saldo de pontos para resgatar códigos de cupom no comércio do bairro.
+            </p>
+            <ul class="list-disc pl-5 flex flex-col gap-2 text-sm text-deep-slate font-bold">
+              <li>Cadastro rápido de descarte por região do DF</li>
+              <li>Saldo atualizado automaticamente após cada coleta concluída</li>
+              <li>Resgate imediato de cupons com código alfanumérico único</li>
+            </ul>
+          </div>
+          <div class="md:col-span-6 order-1 md:order-2">
+            <figure class="rounded overflow-hidden border border-neutral-slate/30">
+              <img src="./assets/perfil-cidadao.jpg" alt="Família em casa separando plástico, vidro e papelão limpos para reciclagem" loading="lazy"
+                class="w-full aspect-[16/10] object-cover block">
+            </figure>
+          </div>
+        </article>
+
+        <!-- Bloco B: Catador (Alternado) -->
+        <article class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center border-t border-neutral-slate/20 pt-14">
+          <div class="md:col-span-6">
+            <figure class="rounded overflow-hidden border border-neutral-slate/30">
+              <img src="./assets/perfil-catador.jpg" alt="Catador sorrindo enquanto transporta papelão e materiais recicláveis limpos em carrinho" loading="lazy"
+                class="w-full aspect-[16/10] object-cover block">
+            </figure>
+          </div>
+          <div class="md:col-span-6 flex flex-col gap-4">
+            <p class="text-sm font-bold text-sage-green">Catador</p>
+            <h3 class="font-display font-black text-2xl text-deep-slate text-balance">
+              Renda 100% preservada, menos deslocamento perdido e tela de alto contraste
+            </h3>
+            <p class="text-base text-muted-ink leading-relaxed text-pretty">
+              O painel do catador foi desenhado para uso sob luz forte e com uma mão só: fontes legíveis, filtro direto por Região Administrativa do DF, estimativa transparente do valor do lote no ferro-velho e confirmação em um clique.
+            </p>
+            <ul class="list-disc pl-5 flex flex-col gap-2 text-sm text-deep-slate font-bold">
+              <li>Zero taxas ou comissões descontadas do catador</li>
+              <li>Radar por região sem depender de GPS pesado</li>
+              <li>Fluxo direto: aceitar coleta e confirmar coleta limpa</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Bloco C: Empresa Parceira (PJ) -->
+        <article class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center border-t border-neutral-slate/20 pt-14">
+          <div class="md:col-span-6 flex flex-col gap-4 order-2 md:order-1">
+            <p class="text-sm font-bold text-sage-green">Comércio parceiro (Pessoa Jurídica)</p>
+            <h3 class="font-display font-black text-2xl text-deep-slate text-balance">
+              Selo "Comércio Amigo do Catador" e novos clientes pelo marketplace de cupons
+            </h3>
+            <p class="text-base text-muted-ink leading-relaxed text-pretty">
+              Cafés, restaurantes e estabelecimentos do DF financiam a gratuidade da plataforma com planos mensais acessíveis, publicam cupons de desconto em segundos e recebem moradores engajados na economia circular.
+            </p>
+            <ul class="list-disc pl-5 flex flex-col gap-2 text-sm text-deep-slate font-bold">
+              <li>Plano mensal ativo com Selo Verde oficial no app</li>
+              <li>Criação simples de cupons com regras e validade próprias</li>
+              <li>Retorno direto em fluxo de clientes da região</li>
+            </ul>
+          </div>
+          <div class="md:col-span-6 order-1 md:order-2">
+            <figure class="rounded overflow-hidden border border-neutral-slate/30">
+              <img src="./assets/perfil-empresa.jpg" alt="Empreendedora em frente a café local exibindo selo sustentável no celular" loading="lazy"
+                class="w-full aspect-[16/10] object-cover block">
+            </figure>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. Tabela de Materiais e Pontuação (dados reais do MVP v2) -->
+    <section id="materiais" class="w-full bg-transparent">
+      <div class="w-full max-w-6xl mx-auto px-4 md:px-8 py-14 md:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-5 flex flex-col gap-3">
+          <p class="text-sm font-bold text-sage-green">Tabela de referência</p>
+          <h2 class="font-display font-black text-2xl md:text-3xl text-deep-slate text-balance">
+            Quanto vale cada material reciclável limpo
+          </h2>
+          <p class="text-base text-muted-ink leading-relaxed text-pretty">
+            A pontuação do gerador e a estimativa de ganho do catador no ferro-velho são calculadas com transparência a partir do peso estimado e do tipo de material.
+          </p>
+          <p class="text-sm text-deep-slate font-bold pt-2">
+            Regiões no piloto inicial: Asa Sul, Asa Norte, Águas Claras e Taguatinga.
+          </p>
+        </div>
+
+        <div class="lg:col-span-7 bg-card-surface border border-neutral-slate/30 rounded overflow-hidden">
+          <table class="w-full text-left border-collapse tabular-nums">
+            <thead>
+              <tr class="bg-canvas-bg border-b border-neutral-slate/30 text-xs font-bold uppercase text-muted-ink">
+                <th class="py-3.5 px-4">Material</th>
+                <th class="py-3.5 px-4 text-right">Pontos / kg</th>
+                <th class="py-3.5 px-4 text-right">Ref. Ferro-Velho</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-neutral-slate/20 text-sm md:text-base">
+              <tr>
+                <td class="py-3.5 px-4 font-bold text-deep-slate">Alumínio (Latinhas)</td>
+                <td class="py-3.5 px-4 text-right font-bold text-sage-green">10,00 pts</td>
+                <td class="py-3.5 px-4 text-right text-muted-ink">R$ 7,50 / kg</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-bold text-deep-slate">Plástico (PET / PEAD)</td>
+                <td class="py-3.5 px-4 text-right font-bold text-sage-green">4,00 pts</td>
+                <td class="py-3.5 px-4 text-right text-muted-ink">R$ 2,80 / kg</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-bold text-deep-slate">Papelão e Aparas</td>
+                <td class="py-3.5 px-4 text-right font-bold text-sage-green">2,00 pts</td>
+                <td class="py-3.5 px-4 text-right text-muted-ink">R$ 0,75 / kg</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-bold text-deep-slate">Metais Ferrosos</td>
+                <td class="py-3.5 px-4 text-right font-bold text-sage-green">2,00 pts</td>
+                <td class="py-3.5 px-4 text-right text-muted-ink">R$ 1,20 / kg</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-bold text-deep-slate">Vidro Limpo</td>
+                <td class="py-3.5 px-4 text-right font-bold text-sage-green">1,00 pt</td>
+                <td class="py-3.5 px-4 text-right text-muted-ink">R$ 0,35 / kg</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- 6. Fechamento + Rodapé integrado no grafite (#404547, sem barra azul) -->
+    <section class="w-full bg-neutral-bg text-on-primary-white border-t border-deep-slate/20">
+      <div class="w-full max-w-6xl mx-auto px-4 md:px-8 py-12 md:py-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="max-w-xl">
+          <h2 class="font-display font-black text-2xl md:text-3xl text-on-primary-white text-balance">
+            Pronto para testar o Re-Cycle DF?
+          </h2>
+          <p class="text-base text-on-primary-white/80 mt-2 text-pretty">
+            Acesse a plataforma como Cidadão, Catador ou Empresa Parceira e acompanhe o fluxo completo da coleta ao cupom.
+          </p>
+        </div>
+        <a href="./login.html" class="min-h-[48px] w-full md:w-auto px-8 bg-recycle-green hover:bg-recycle-green-hover text-on-primary-white font-bold text-base rounded inline-flex items-center justify-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-bg cursor-pointer shrink-0">
+          Ir para Login
+        </a>
+      </div>
+
+      <footer class="w-full border-t border-on-primary-white/15">
+        <div class="w-full max-w-6xl mx-auto px-4 md:px-8 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-sm text-on-primary-white/75">
+          <span>Economia circular e valorização de catadores do Distrito Federal</span>
+          <span>Re-Cycle DF</span>
+        </div>
+      </footer>
+    </section>
+
+  </main>
+
+  <script type="module" src="./js/gradient-bg.js"></script>
+</body>
+
+</html>

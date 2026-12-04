@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Re-Cycle DF — Painel Catador</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body data-allowed-roles="2,1">
+  <div class="app-container">
+    <header class="app-header">
+      <h1 class="brand-title">Painel do Catador</h1>
+      <p id="user-info">Verificando sessão...</p>
+      <p id="auth-status"></p>
+      <button id="btn-logout" type="button" style="margin-top:0.75rem;">Sair</button>
+    </header>
+    <main class="app-main">
+      <p>Estrutura protegida por RBAC (role = 2 CATADOR) — pronta para o Card 9.</p>
+    </main>
+  </div>
+  <script type="module" src="./js/page-guard.js"></script>
+</body>
+</html>

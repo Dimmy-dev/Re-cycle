@@ -4,3 +4,9 @@
 # Python
 .venv/
 __pycache__/
+
+# Ferramentas locais / Gemini / Graphify
+.gemini/
+GEMINI.md
+.gemini.md
+graphify-out/

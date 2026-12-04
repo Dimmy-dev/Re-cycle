@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Re-Cycle DF — Acesso</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="90a23d10d79303d5===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'canvas-bg': '#F8FAFC',
+            'neutral-bg': '#404547',
+            'card-surface': '#FFFFFF',
+            'deep-slate': '#0F172A',
+            'neutral-slate': '#7F8B91',
+            'muted-ink': '#647076',
+            'neutral-slate-light': '#E2E8F0',
+            'recycle-green': '#3EA949',
+            'recycle-green-hover': '#34943E',
+            'sage-green': '#5F9A6D',
+            'warm-amber': '#CC8615',
+            'warm-amber-tint': '#FEF6E7',
+            'on-amber-tint': '#643F00',
+            'error': '#BA1A1A',
+            'error-container': '#FFDAD6',
+            'on-error-container': '#410002',
+            'on-primary-white': '#FFFFFF',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'md': '8px',
+            'lg': '8px',
+          },
+          spacing: {
+            'grid-xs': '4px',
+            'grid-sm': '8px',
+            'grid-md': '16px',
+            'grid-lg': '24px',
+            'grid-xl': '32px',
+            'page-x': '16px',
+            'page-y': '24px',
+          },
+          fontFamily: {
+            'display': ['"Mulish"', 'sans-serif'],
+            'headline': ['"Mulish"', 'sans-serif'],
+            'body': ['"Lato"', 'sans-serif'],
+            'label': ['"Lato"', 'sans-serif'],
+            'helper': ['"Lato"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'brand-display': ['24px', { lineHeight: '28px', letterSpacing: '-0.6px', fontWeight: '900' }],
+            'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+            'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+            'helper-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'panel-switch': '150ms',
+          },
+          transitionDelay: {
+            'state-change': '0ms',
+            'panel-switch': '0ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'panel-switch': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+    if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;family=Mulish:wght@700;900&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap"
+    rel="stylesheet">
+  <style id="layout-tuning">
+    :root {
+      /* Imagem de fundo — MOBILE (< 768px) */
+      --bg-x-mobile: 19vw;
+      --bg-y-mobile: 38vh;
+      --bg-scale-mobile: 3;
+      --bg-opacity-mobile: 0.7;
+
+      /* Imagem de fundo — DESKTOP (>= 768px) */
+      --bg-x-desktop: 11vw;
+      --bg-y-desktop: 32vh;
+      --bg-scale-desktop: 1.7;
+      --bg-opacity-desktop: 0.35;
+
+      /* Variáveis ativas (Mobile por padrão) */
+      --bg-x: var(--bg-x-mobile);
+      --bg-y: var(--bg-y-mobile);
+      --bg-scale: var(--bg-scale-mobile);
+      --bg-opacity: var(--bg-opacity-mobile);
+
+      /* Ajuste manual do título no Header */
+      --header-align: flex-start;   /* flex-start (esq) | center (centro) | flex-end (dir) */
+      --header-text-align: left;    /* left | center | right */
+      --header-offset-x: 0px;       /* negativo = esquerda | positivo = direita */
+      --header-offset-y: 0px;       /* negativo = sobe     | positivo = desce */
+    }
+
+    @media (min-width: 768px) {
+      :root {
+        --bg-x: var(--bg-x-desktop);
+        --bg-y: var(--bg-y-desktop);
+        --bg-scale: var(--bg-scale-desktop);
+        --bg-opacity: var(--bg-opacity-desktop);
+      }
+    }
+
+    .bg-brasilia-layer {
+      transform: translate(var(--bg-x), var(--bg-y)) scale(var(--bg-scale));
+      transform-origin: center bottom;
+      opacity: var(--bg-opacity);
+    }
+
+    .header-brand-box {
+      align-items: var(--header-align);
+      text-align: var(--header-text-align);
+      transform: translate(var(--header-offset-x), var(--header-offset-y));
+    }
+  </style>
+</head>
+
+<body class="bg-neutral-bg text-deep-slate font-body antialiased relative min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Fundo ilustrativo com traços brancos sobre a cor neutra (#404547) e transparência sutil -->
+  <img src="./assets/bg-brasilia.jpg" alt="" aria-hidden="true"
+    class="bg-brasilia-layer fixed inset-x-0 bottom-0 h-[42vh] sm:h-[55vh] md:h-[75vh] w-full object-contain mix-blend-screen pointer-events-none select-none z-0">
+
+  <!-- 1. Header na cor primária (#3EA949) -->
+  <header
+    class="relative z-10 w-full bg-recycle-green text-on-primary-white px-page-x md:px-grid-xl py-grid-md border-b border-deep-slate/10">
+    <div class="header-brand-box w-full flex flex-col gap-grid-xs">
+      <div class="flex items-center gap-grid-sm">
+        <svg class="w-6 h-6 text-on-primary-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"></path>
+          <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"></path>
+          <path d="m14 16-3 3 3 3"></path>
+          <path d="M8.293 13.596 7.196 9.5 3.1 10.598"></path>
+          <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"></path>
+          <path d="m13.378 9.633 4.096 1.098 1.097-4.096"></path>
+        </svg>
+        <h1 data-design-text-token="brand-display" class="font-display text-brand-display text-on-primary-white">
+          Re-Cycle DF
+        </h1>
+      </div>
+      <p data-design-text-token="helper-md" class="font-helper text-helper-md text-on-primary-white/90 text-pretty">
+        Coleta seletiva e cupons locais no Distrito Federal
+      </p>
+    </div>
+  </header>
+
+  <div class="relative z-10 flex-1 w-full flex flex-col justify-center px-page-x py-page-y md:py-grid-xl">
+    <main class="w-full max-w-[440px] mx-auto flex flex-col gap-grid-lg">
+
+      <!-- 2. Auth Card -->
+      <section aria-label="Autenticação" data-component-id="card-outlined" data-component-type="card"
+        data-component-variant="outlined"
+        class="bg-card-surface border border-neutral-slate/35 rounded p-grid-md flex flex-col gap-grid-md">
+        <!-- 2-Tab Switch -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal"
+          class="w-full">
+          <div role="tablist" aria-label="Modo de acesso" class="grid grid-cols-2 border-b border-neutral-slate/35">
+            <button role="tab" type="button" id="tab-entrar" aria-selected="true" aria-controls="panel-entrar"
+              tabindex="0"
+              class="min-h-[48px] px-grid-sm font-label text-label-lg text-deep-slate border-b-2 border-sage-green transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-green">
+              <span data-design-text-token="label-lg">Entrar</span>
+            </button>
+            <button role="tab" type="button" id="tab-criar" aria-selected="false" aria-controls="panel-criar"
+              tabindex="-1"
+              class="min-h-[48px] px-grid-sm font-label text-label-lg text-muted-ink hover:text-deep-slate border-b-2 border-transparent transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-green">
+              <span data-design-text-token="label-lg">Criar conta</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Entrar Form Panel -->
+        <div role="tabpanel" id="panel-entrar" aria-labelledby="tab-entrar" tabindex="0">
+          <form id="login-form" class="flex flex-col gap-grid-md" novalidate>
+            <!-- E-mail -->
+            <div data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text"
+              class="flex flex-col gap-grid-xs w-full">
+              <label for="login-email" data-design-text-token="label-md"
+                class="font-label text-label-md text-deep-slate">
+                E-mail
+              </label>
+              <input id="login-email" name="email" type="email" autocomplete="email" inputmode="email"
+                placeholder="seuemail@exemplo.com" aria-describedby="login-email-error"
+                class="min-h-[48px] w-full px-grid-md bg-card-surface text-deep-slate placeholder:text-muted-ink font-body text-body-md rounded border border-neutral-slate/35 focus:border-sage-green focus:ring-1 focus:ring-sage-green focus:outline-none transition-colors duration-state-change ease-state-change">
+              <span id="login-email-error" role="alert" data-design-text-token="helper-md"
+                class="font-helper text-helper-md text-error min-h-[20px]"></span>
+            </div>
+
+            <!-- Senha -->
+            <div data-component-id="input-field-password" data-component-type="input-field"
+              data-component-variant="password" class="flex flex-col gap-grid-xs w-full">
+              <label for="login-password" data-design-text-token="label-md"
+                class="font-label text-label-md text-deep-slate">
+                Senha
+              </label>
+              <div class="relative flex items-center">
+                <input id="login-password" name="password" type="password" autocomplete="current-password"
+                  placeholder="Digite sua senha" aria-describedby="login-password-error"
+                  class="min-h-[48px] w-full pl-grid-md pr-[84px] bg-card-surface text-deep-slate placeholder:text-muted-ink font-body text-body-md rounded border border-neutral-slate/35 focus:border-sage-green focus:ring-1 focus:ring-sage-green focus:outline-none transition-colors duration-state-change ease-state-change">
+                <button type="button" id="toggle-login-password" aria-controls="login-password" aria-pressed="false"
+                  class="absolute right-grid-xs min-h-[44px] px-grid-sm font-label text-label-md text-muted-ink hover:text-deep-slate rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-green">
+                  <span data-design-text-token="label-md">Mostrar</span>
+                </button>
+              </div>
+              <span id="login-password-error" role="alert" data-design-text-token="helper-md"
+                class="font-helper text-helper-md text-error min-h-[20px]"></span>
+            </div>
+
+            <!-- Single Primary CTA -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary"
+              type="submit"
+              class="min-h-[48px] w-full px-grid-md bg-recycle-green hover:bg-recycle-green-hover text-on-primary-white font-label text-label-lg rounded border border-transparent transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-green focus-visible:ring-offset-2 inline-flex items-center justify-center">
+              <span data-design-text-token="label-lg">Acessar conta</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Criar conta Form Panel (hidden by default) -->
+        <div role="tabpanel" id="panel-criar" aria-labelledby="tab-criar" tabindex="0" hidden>
+          <form id="register-form" class="flex flex-col gap-grid-md" novalidate>
+            <div data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text"
+              class="flex flex-col gap-grid-xs w-full">
+              <label for="register-nome" data-design-text-token="label-md"
+                class="font-label text-label-md text-deep-slate">
+                Nome completo
+              </label>
+              <input id="register-nome" name="nome" type="text" autocomplete="name" maxlength="120"
+                placeholder="Seu nome ou razão social" aria-describedby="register-nome-error"
+                class="min-h-[48px] w-full px-grid-md bg-card-surface text-deep-slate placeholder:text-muted-ink font-body text-body-md rounded border border-neutral-slate/35 focus:border-sage-green focus:ring-1 focus:ring-sage-green focus:outline-none transition-colors duration-state-change ease-state-change">
+              <span id="register-nome-error" role="alert" data-design-text-token="helper-md"
+                class="font-helper text-helper-md text-error min-h-[20px]"></span>
+            </div>
+
+            <div class="flex flex-col gap-grid-xs w-full">
+              <label for="register-role" data-design-text-token="label-md"
+                class="font-label text-label-md text-deep-slate">
+                Perfil
+              </label>
+              <select id="register-role" name="role"
+                class="min-h-[48px] w-full px-grid-md bg-card-surface text-deep-slate font-body text-body-md rounded border border-neutral-slate/35 focus:border-sage-green focus:ring-1 focus:ring-sage-green focus:outline-none transition-colors duration-state-change ease-state-change">
+                <option value="3">Cidadão (Pessoa Física)</option>
+                <option value="2">Catador (Coleta e Rota)</option>
+                <option value="4">Empresa (Pessoa Jurídica)</option>
+              </select>
+            </div>
+
+            <div id="register-nome-fantasia-group" class="hidden flex-col gap-grid-xs w-full">
+              <label for="register-nome-fantasia" data-design-text-token="label-md"
+                class="font-label text-label-md text-deep-slate">
+                Nome fantasia (opcional)
+              </label>
+              <input id="register-nome-fantasia" name="nome_fantasia" type="text" maxlength="120"
+                placeholder="Ex.: Café Sustentável Asa Sul"
+                class="min-h-[48px] w-full px-grid-md bg-card-surface text-deep-slate placeholder:text-muted-ink font-body text-body-md rounded border border-neutral-slate/35 focus:border-sage-green focus:ring-1 focus:ring-sage-green focus:outline-none transition-colors duration-state-change ease-state-change">
+            </div>
+
+            <div data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text"
+              class="flex flex-col gap-grid-xs w-full">
+              <label for="register-email" data-design-text-token="label-md"
+                class="font-label text-label-md text-deep-slate">
+                E-mail
+              </label>
+              <input id="register-email" name="email" type="email" autocomplete="email" inputmode="email"
+                placeholder="seuemail@exemplo.com" aria-describedby="register-email-error"
+                class="min-h-[48px] w-full px-grid-md bg-card-surface text-deep-slate placeholder:text-muted-ink font-body text-body-md rounded border border-neutral-slate/35 focus:border-sage-green focus:ring-1 focus:ring-sage-green focus:outline-none transition-colors duration-state-change ease-state-change">
+              <span id="register-email-error" role="alert" data-design-text-token="helper-md"
+                class="font-helper text-helper-md text-error min-h-[20px]"></span>
+            </div>
+
+            <div data-component-id="input-field-password" data-component-type="input-field"
+              data-component-variant="password" class="flex flex-col gap-grid-xs w-full">
+              <label for="register-password" data-design-text-token="label-md"
+                class="font-label text-label-md text-deep-slate">
+                Senha
+              </label>
+              <div class="relative flex items-center">
+                <input id="register-password" name="password" type="password" autocomplete="new-password" maxlength="72"
+                  placeholder="Crie uma senha (mín. 4 caracteres)" aria-describedby="register-password-error"
+                  class="min-h-[48px] w-full pl-grid-md pr-[84px] bg-card-surface text-deep-slate placeholder:text-muted-ink font-body text-body-md rounded border border-neutral-slate/35 focus:border-sage-green focus:ring-1 focus:ring-sage-green focus:outline-none transition-colors duration-state-change ease-state-change">
+                <button type="button" id="toggle-register-password" aria-controls="register-password"
+                  aria-pressed="false"
+                  class="absolute right-grid-xs min-h-[44px] px-grid-sm font-label text-label-md text-muted-ink hover:text-deep-slate rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-green">
+                  <span data-design-text-token="label-md">Mostrar</span>
+                </button>
+              </div>
+              <span id="register-password-error" role="alert" data-design-text-token="helper-md"
+                class="font-helper text-helper-md text-error min-h-[20px]"></span>
+            </div>
+
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary"
+              type="submit"
+              class="min-h-[48px] w-full px-grid-md bg-recycle-green hover:bg-recycle-green-hover text-on-primary-white font-label text-label-lg rounded border border-transparent transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-green focus-visible:ring-offset-2 inline-flex items-center justify-center">
+              <span data-design-text-token="label-lg">Criar conta</span>
+            </button>
+          </form>
+        </div>
+
+        <p id="form-feedback" role="status" aria-live="polite" data-design-text-token="helper-md"
+          class="hidden font-helper text-helper-md text-deep-slate bg-canvas-bg border border-neutral-slate/35 rounded px-grid-md py-grid-sm">
+        </p>
+      </section>
+
+    </main>
+  </div>
+
+  <script type="module" src="./js/login.js"></script>
+</body>
+
+</html>

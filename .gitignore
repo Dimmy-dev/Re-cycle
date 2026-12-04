@@ -1,0 +1,6 @@
+# Variaveis de Ambiente
+.env
+
+# Python
+.venv/
+__pycache__/

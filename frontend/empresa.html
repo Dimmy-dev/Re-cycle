@@ -1,77 +1,258 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Re-Cycle DF — Painel Empresa (PJ)</title>
-  <link rel="stylesheet" href="./css/style.css">
+  <meta name="description" content="Painel do comércio parceiro Re-Cycle DF para gerenciar assinatura, Selo Comércio Amigo do Catador e cupons de desconto.">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'canvas-bg': '#F8FAFC',
+            'neutral-bg': '#404547',
+            'card-surface': '#FFFFFF',
+            'deep-slate': '#0F172A',
+            'neutral-slate': '#7F8B91',
+            'muted-ink': '#475569',
+            'recycle-green': '#3EA949',
+            'recycle-green-hover': '#34943E',
+            'sage-green': '#5F9A6D',
+            'warm-amber': '#CC8615',
+            'warm-amber-tint': '#FEF6E7',
+            'on-amber-tint': '#643F00',
+            'error': '#BA1A1A',
+            'error-tint': '#FEF2F2',
+            'on-error': '#7F1D1D',
+            'on-primary-white': '#FFFFFF',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'md': '8px',
+            'lg': '8px',
+          },
+          fontFamily: {
+            'display': ['"Mulish"', 'sans-serif'],
+            'body': ['"Lato"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;family=Mulish:wght@700;900&amp;display=swap" rel="stylesheet">
+  <style>
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
 </head>
-<body>
-  <div class="app-container">
-    <header class="app-header">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
-        <div>
-          <h1 class="brand-title">Painel Empresa (PJ)</h1>
-          <p id="empresa-nome">Carregando empresa...</p>
-        </div>
-        <button id="btn-logout" type="button">Sair</button>
+
+<body class="bg-canvas-bg text-deep-slate font-body antialiased min-h-screen flex flex-col">
+  <!-- Header alinhado à identidade de index.html, login.html, catador.html e cidadao.html -->
+  <header class="w-full bg-recycle-green text-on-primary-white border-b border-black/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
+      <div class="min-w-0">
+        <a href="./index.html" class="font-display font-black text-xl sm:text-2xl tracking-tight text-white hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm">
+          Re-Cycle DF
+        </a>
+        <p class="text-sm text-white/90 leading-snug truncate">
+          Painel Empresa · <span id="empresa-nome" class="font-bold">Carregando...</span>
+        </p>
       </div>
-    </header>
 
-    <main class="app-main">
-      <!-- Card Superior: Plano Mensal + Selo Comércio Amigo do Catador -->
-      <section class="status-box" aria-labelledby="titulo-plano" style="border-color: var(--color-primary);">
-        <h2 id="titulo-plano" style="margin-bottom:0.5rem;">Assinatura e Selo Sustentável</h2>
-        <p><strong id="plano-saas">Carregando plano...</strong></p>
-        <p id="selo-verde" style="color: var(--color-primary); font-weight:700; margin-top:0.25rem;">Verificando selo...</p>
-      </section>
+      <button
+        id="btn-logout"
+        type="button"
+        class="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded bg-white/15 hover:bg-white/25 text-white font-bold text-sm border border-white/30 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        <span>Sair</span>
+      </button>
+    </div>
+  </header>
 
-      <!-- Formulário: Criar Novo Cupom (POST /vouchers) -->
-      <section class="status-box" aria-labelledby="titulo-novo-cupom">
-        <h2 id="titulo-novo-cupom" style="margin-bottom:0.75rem;">Criar Novo Cupom de Desconto</h2>
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-6">
+    <!-- Faixa Superior: Plano Mensal + Selo Comércio Amigo do Catador -->
+    <section
+      aria-labelledby="titulo-plano"
+      class="bg-card-surface border border-slate-200 border-l-4 border-l-recycle-green rounded p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+    >
+      <div class="space-y-0.5">
+        <p id="titulo-plano" class="text-xs font-bold text-muted-ink">
+          Assinatura e Selo Sustentável
+        </p>
+        <p class="font-display font-bold text-lg text-deep-slate">
+          <strong id="plano-saas">Carregando plano...</strong>
+        </p>
+      </div>
 
-        <form id="voucher-form" style="display:flex; flex-direction:column; gap:0.75rem;">
-          <label style="display:flex; flex-direction:column; gap:0.25rem;">
-            <span>Título do cupom</span>
-            <input id="voucher-titulo" type="text" minlength="3" maxlength="120" placeholder="Ex.: R$ 20,00 OFF no Jantar" required>
-          </label>
+      <div
+        id="selo-badge"
+        class="inline-flex items-center gap-2 self-start sm:self-center px-3.5 py-2 rounded-sm border border-slate-200 bg-slate-50 text-sm font-bold text-muted-ink"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <span id="selo-verde">Verificando selo...</span>
+      </div>
+    </section>
 
-          <label style="display:flex; flex-direction:column; gap:0.25rem;">
-            <span>Valor do desconto (R$)</span>
-            <input id="voucher-desconto" type="number" step="0.5" min="1" max="10000" placeholder="Ex.: 20.00" required>
-          </label>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <!-- Coluna esquerda (Desktop): Formulário Criar Novo Cupom -->
+      <section aria-labelledby="titulo-novo-cupom" class="lg:col-span-5 lg:sticky lg:top-6 bg-card-surface border border-slate-200 rounded p-5 sm:p-6 space-y-5">
+        <div class="space-y-1">
+          <h1 id="titulo-novo-cupom" class="font-display font-black text-xl sm:text-2xl text-deep-slate text-balance">
+            Criar Novo Cupom
+          </h1>
+          <p class="text-sm text-muted-ink text-pretty">
+            Publique descontos para atrair cidadãos engajados com a coleta seletiva no DF.
+          </p>
+        </div>
 
-          <label style="display:flex; flex-direction:column; gap:0.25rem;">
-            <span>Custo em pontos</span>
-            <input id="voucher-custo" type="number" step="1" min="1" max="100000" placeholder="Ex.: 120" required>
-          </label>
+        <form id="voucher-form" class="space-y-4">
+          <div>
+            <label for="voucher-titulo" class="block text-xs font-bold text-muted-ink mb-1.5">
+              Título do cupom
+            </label>
+            <input
+              id="voucher-titulo"
+              type="text"
+              minlength="3"
+              maxlength="120"
+              placeholder="Ex.: R$ 20,00 OFF no Jantar"
+              required
+              class="w-full min-h-[48px] px-3.5 rounded border border-slate-300 bg-white text-deep-slate text-base focus:border-recycle-green focus:ring-2 focus:ring-recycle-green/25"
+            >
+          </div>
 
-          <label style="display:flex; flex-direction:column; gap:0.25rem;">
-            <span>Validade após resgate (dias)</span>
-            <input id="voucher-validade" type="number" min="1" max="365" value="30" required>
-          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="voucher-desconto" class="block text-xs font-bold text-muted-ink mb-1.5">
+                Valor do desconto (R$)
+              </label>
+              <input
+                id="voucher-desconto"
+                type="number"
+                step="0.5"
+                min="1"
+                max="10000"
+                placeholder="Ex.: 20.00"
+                required
+                class="w-full min-h-[48px] px-3.5 rounded border border-slate-300 bg-white text-deep-slate text-base tabular-nums focus:border-recycle-green focus:ring-2 focus:ring-recycle-green/25"
+              >
+            </div>
 
-          <label style="display:flex; flex-direction:column; gap:0.25rem;">
-            <span>Regras de uso (opcional)</span>
-            <input id="voucher-regras" type="text" maxlength="255" placeholder="Ex.: Consumo mínimo de R$ 50,00.">
-          </label>
+            <div>
+              <label for="voucher-custo" class="block text-xs font-bold text-muted-ink mb-1.5">
+                Custo em pontos
+              </label>
+              <input
+                id="voucher-custo"
+                type="number"
+                step="1"
+                min="1"
+                max="100000"
+                placeholder="Ex.: 120"
+                required
+                class="w-full min-h-[48px] px-3.5 rounded border border-slate-300 bg-white text-deep-slate text-base tabular-nums focus:border-recycle-green focus:ring-2 focus:ring-recycle-green/25"
+              >
+            </div>
+          </div>
 
-          <button id="btn-criar-voucher" type="submit">Publicar Novo Cupom</button>
+          <div>
+            <label for="voucher-validade" class="block text-xs font-bold text-muted-ink mb-1.5">
+              Validade após resgate (dias)
+            </label>
+            <input
+              id="voucher-validade"
+              type="number"
+              min="1"
+              max="365"
+              value="30"
+              required
+              class="w-full min-h-[48px] px-3.5 rounded border border-slate-300 bg-white text-deep-slate text-base tabular-nums focus:border-recycle-green focus:ring-2 focus:ring-recycle-green/25"
+            >
+          </div>
+
+          <div>
+            <label for="voucher-regras" class="block text-xs font-bold text-muted-ink mb-1.5">
+              Regras de uso <span class="font-normal text-neutral-slate">(opcional)</span>
+            </label>
+            <input
+              id="voucher-regras"
+              type="text"
+              maxlength="255"
+              placeholder="Ex.: Consumo mínimo de R$ 50,00."
+              class="w-full min-h-[48px] px-3.5 rounded border border-slate-300 bg-white text-deep-slate text-base focus:border-recycle-green focus:ring-2 focus:ring-recycle-green/25"
+            >
+          </div>
+
+          <!-- Prévia do cupom antes da publicação -->
+          <div id="voucher-preview" class="hidden rounded bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-deep-slate tabular-nums">
+            <p id="voucher-preview-text"></p>
+          </div>
+
+          <button
+            id="btn-criar-voucher"
+            type="submit"
+            class="w-full min-h-[52px] px-4 rounded bg-recycle-green hover:bg-recycle-green-hover text-white font-bold text-base transition-colors duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-recycle-green focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+          >
+            Publicar Novo Cupom
+          </button>
         </form>
 
-        <p id="voucher-feedback" class="status-box" role="status" aria-live="polite" hidden style="margin-top:0.75rem;"></p>
+        <div
+          id="voucher-feedback"
+          role="status"
+          aria-live="polite"
+          class="hidden rounded border border-slate-200 border-l-4 bg-card-surface px-4 py-3 text-sm leading-relaxed text-pretty"
+        ></div>
       </section>
 
-      <!-- Lista de Cupons Ativos da Empresa -->
-      <section aria-labelledby="titulo-meus-cupons" style="display:flex; flex-direction:column; gap:0.75rem;">
-        <h2 id="titulo-meus-cupons">Cupons Ativos da Empresa</h2>
-        <div id="empresa-vouchers-list" style="display:flex; flex-direction:column; gap:0.75rem;">
-          <p>Carregando cupons...</p>
+      <!-- Coluna direita (Desktop): Cupons Ativos da Empresa -->
+      <section aria-labelledby="titulo-meus-cupons" class="lg:col-span-7 space-y-4 min-w-0">
+        <div class="flex items-baseline justify-between gap-2">
+          <div>
+            <h2 id="titulo-meus-cupons" class="font-display font-bold text-lg sm:text-xl text-deep-slate">
+              Cupons Ativos da Empresa
+            </h2>
+            <p class="text-xs sm:text-sm text-muted-ink">
+              Visíveis imediatamente no Painel do Cidadão após a publicação.
+            </p>
+          </div>
+          <span id="empresa-vouchers-count" class="shrink-0 text-sm text-muted-ink tabular-nums"></span>
         </div>
+
+        <div id="empresa-vouchers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
       </section>
-    </main>
-  </div>
+    </div>
+  </main>
+
+  <footer class="w-full border-t border-slate-200 bg-card-surface mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-ink">
+      <span>Re-Cycle DF · Painel do Comércio Parceiro</span>
+      <span>Selo Comércio Amigo do Catador · Economia Circular no DF</span>
+    </div>
+  </footer>
 
   <script type="module" src="./js/empresa.js"></script>
 </body>
+
 </html>

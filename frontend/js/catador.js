@@ -4,11 +4,14 @@ const sessionUser = requireAuth([2, 1]);
 
 if (sessionUser) {
   const catadorNomeEl = document.getElementById("catador-nome");
+  const userInitialsEl = document.getElementById("user-initials");
   const logoutBtn = document.getElementById("btn-logout");
   const filtroRegiao = document.getElementById("filtro-regiao");
   const atualizarBtn = document.getElementById("btn-atualizar");
   const ultimaAtualizacaoEl = document.getElementById("ultima-atualizacao");
 
+  const heroPotencialEl = document.getElementById("hero-potencial");
+  const heroAndamentoEl = document.getElementById("hero-andamento");
   const resumoDisponiveisEl = document.getElementById("resumo-disponiveis");
   const resumoAndamentoEl = document.getElementById("resumo-andamento");
   const resumoPotencialEl = document.getElementById("resumo-potencial");
@@ -24,19 +27,34 @@ if (sessionUser) {
   const disponiveisList = document.getElementById("disponiveis-list");
   const disponiveisCount = document.getElementById("disponiveis-count");
 
-  if (catadorNomeEl) {
-    catadorNomeEl.textContent = sessionUser.nome || "Catador";
+  let toastTimer = null;
+
+  function getInitials(name, fallback = "CT") {
+    const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return fallback;
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
+
+  function setUserHeader(name) {
+    if (catadorNomeEl) catadorNomeEl.textContent = name || "Catador";
+    if (userInitialsEl) userInitialsEl.textContent = getInitials(name, "CT");
+  }
+
+  setUserHeader(sessionUser.nome);
 
   if (logoutBtn) {
     logoutBtn.addEventListener("click", () => logout(true));
   }
 
-  if (fecharFeedbackBtn && feedbackBox) {
-    fecharFeedbackBtn.addEventListener("click", () => {
-      feedbackBox.classList.add("hidden");
-      feedbackBox.classList.remove("flex");
-    });
+  function hideFeedback() {
+    if (!feedbackBox) return;
+    feedbackBox.classList.add("hidden");
+    feedbackBox.classList.remove("flex");
+  }
+
+  if (fecharFeedbackBtn) {
+    fecharFeedbackBtn.addEventListener("click", hideFeedback);
   }
 
   function formatBRL(value) {
@@ -65,8 +83,12 @@ if (sessionUser) {
 
   function showFeedback(text, isError = false) {
     if (!feedbackBox || !feedbackText) return;
-    feedbackText.textContent = text;
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
 
+    feedbackText.textContent = text;
     feedbackBox.classList.remove(
       "hidden",
       "border-l-recycle-green",
@@ -82,6 +104,7 @@ if (sessionUser) {
       feedbackBox.classList.add("border-l-error", "bg-error-tint", "text-on-error");
     } else {
       feedbackBox.classList.add("border-l-recycle-green", "bg-card-surface", "text-deep-slate");
+      toastTimer = setTimeout(hideFeedback, 6000);
     }
   }
 
@@ -89,6 +112,30 @@ if (sessionUser) {
     while (node && node.firstChild) {
       node.removeChild(node.firstChild);
     }
+  }
+
+  function createPinSvg() {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "w-4 h-4 text-muted-ink shrink-0 mt-0.5");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.8");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", "M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z");
+    const circle = document.createElementNS(ns, "circle");
+    circle.setAttribute("cx", "12");
+    circle.setAttribute("cy", "10");
+    circle.setAttribute("r", "3");
+
+    svg.appendChild(path);
+    svg.appendChild(circle);
+    return svg;
   }
 
   function updateSummaryAndCounters() {
@@ -124,22 +171,17 @@ if (sessionUser) {
       disponiveisCount.textContent = n === 1 ? "1 coleta" : `${n} coletas`;
     }
 
-    if (resumoDisponiveisEl) {
-      resumoDisponiveisEl.textContent = String(totalDisponiveisAbertas);
-    }
+    if (resumoDisponiveisEl) resumoDisponiveisEl.textContent = String(totalDisponiveisAbertas);
+    if (resumoAndamentoEl) resumoAndamentoEl.textContent = String(totalEmAndamento);
+    if (resumoPotencialEl) resumoPotencialEl.textContent = formatBRL(potencialDisponivel);
 
-    if (resumoAndamentoEl) {
-      resumoAndamentoEl.textContent = String(totalEmAndamento);
-    }
-
-    if (resumoPotencialEl) {
-      resumoPotencialEl.textContent = formatBRL(potencialDisponivel);
-    }
+    if (heroAndamentoEl) heroAndamentoEl.textContent = String(totalEmAndamento);
+    if (heroPotencialEl) heroPotencialEl.textContent = formatBRL(potencialDisponivel);
   }
 
   function createSkeletonCard() {
     const card = document.createElement("div");
-    card.className = "bg-card-surface border border-slate-200 rounded p-4 sm:p-5 flex flex-col justify-between gap-4 animate-pulse min-h-[230px]";
+    card.className = "dashboard-card p-5 flex flex-col justify-between gap-4 animate-pulse min-h-[240px]";
     card.setAttribute("aria-hidden", "true");
 
     const top = document.createElement("div");
@@ -157,7 +199,7 @@ if (sessionUser) {
     const right = document.createElement("div");
     right.className = "space-y-1.5 text-right";
     const r1 = document.createElement("div");
-    r1.className = "h-6 w-20 bg-slate-200 rounded-sm ml-auto";
+    r1.className = "h-7 w-24 bg-slate-200 rounded-sm ml-auto";
     const r2 = document.createElement("div");
     r2.className = "h-3 w-16 bg-slate-100 rounded-sm ml-auto";
     right.appendChild(r1);
@@ -193,7 +235,7 @@ if (sessionUser) {
 
   function createEmptyState(message, hint, showResetRegion = false) {
     const box = document.createElement("div");
-    box.className = "col-span-full bg-card-surface border border-slate-200 rounded p-6 sm:p-8 text-center space-y-3";
+    box.className = "col-span-full dashboard-card p-7 text-center space-y-3";
 
     const title = document.createElement("p");
     title.className = "font-display font-bold text-base text-deep-slate";
@@ -255,7 +297,7 @@ if (sessionUser) {
     card.dataset.ganho = String(Number(coleta.ganho_estimado_total || 0));
     card.dataset.status = String(statusAtual);
 
-    // Bloco 1: Cabeçalho do card (Região + #ID | Ganho estimado em destaque)
+    // Bloco 1: Região + #ID | Ganho estimado em destaque de projetor
     const headerRow = document.createElement("div");
     headerRow.className = "flex items-start justify-between gap-3";
 
@@ -270,7 +312,7 @@ if (sessionUser) {
     regiaoTitle.textContent = coleta.regiao_df || "Distrito Federal";
 
     const idSpan = document.createElement("span");
-    idSpan.className = "text-xs text-muted-ink tabular-nums";
+    idSpan.className = "text-xs font-bold text-muted-ink tabular-nums";
     idSpan.textContent = `#${coleta.id}`;
 
     const statusTag = document.createElement("span");
@@ -288,11 +330,11 @@ if (sessionUser) {
 
     const ganhoValor = document.createElement("p");
     ganhoValor.className =
-      "font-display font-black text-xl text-recycle-green leading-none tabular-nums";
+      "font-display font-black text-2xl text-recycle-green leading-none tabular-nums";
     ganhoValor.textContent = formatBRL(coleta.ganho_estimado_total);
 
     const ganhoLegenda = document.createElement("p");
-    ganhoLegenda.className = "text-xs text-muted-ink mt-1";
+    ganhoLegenda.className = "text-[11px] font-bold text-muted-ink mt-1";
     ganhoLegenda.textContent = "Est. ferro-velho";
 
     ganhoGroup.appendChild(ganhoValor);
@@ -301,9 +343,12 @@ if (sessionUser) {
     headerRow.appendChild(titleGroup);
     headerRow.appendChild(ganhoGroup);
 
-    // Bloco 2: Localização (Título do ponto + Endereço)
+    // Bloco 2: Localização com ícone SVG discreto
     const localBlock = document.createElement("div");
-    localBlock.className = "space-y-0.5 pt-2.5 border-t border-slate-100";
+    localBlock.className = "flex items-start gap-2 pt-3 border-t border-slate-100";
+
+    const localTextWrap = document.createElement("div");
+    localTextWrap.className = "min-w-0 space-y-0.5";
 
     const localTitulo = document.createElement("p");
     localTitulo.className = "text-sm font-bold text-deep-slate";
@@ -313,8 +358,11 @@ if (sessionUser) {
     enderecoEl.className = "text-sm text-muted-ink text-pretty";
     enderecoEl.textContent = coleta.endereco_texto || "Endereço não informado";
 
-    localBlock.appendChild(localTitulo);
-    localBlock.appendChild(enderecoEl);
+    localTextWrap.appendChild(localTitulo);
+    localTextWrap.appendChild(enderecoEl);
+
+    localBlock.appendChild(createPinSvg());
+    localBlock.appendChild(localTextWrap);
 
     // Bloco 3: Materiais + Peso total e gerador
     const materiaisBlock = document.createElement("div");
@@ -362,7 +410,7 @@ if (sessionUser) {
     materiaisBlock.appendChild(itensList);
     materiaisBlock.appendChild(resumoMeta);
 
-    // Bloco 4: Ação de 1 clique ancorada na base do card
+    // Bloco 4: Ação de 1 clique ancorada na base
     const footerWrap = document.createElement("div");
     footerWrap.className = "mt-auto pt-2";
 
@@ -375,14 +423,14 @@ if (sessionUser) {
 
       if (statusAtual === 1) {
         card.className =
-          "bg-card-surface border border-slate-200 rounded p-4 sm:p-5 flex flex-col gap-3.5 h-full transition-colors duration-150";
+          "dashboard-card dashboard-card-interactive p-5 flex flex-col gap-3.5 h-full";
         statusTag.classList.add("hidden");
         actionBtn.textContent = "Aceitar Coleta";
         actionBtn.className =
           "w-full min-h-[52px] px-4 rounded bg-recycle-green hover:bg-recycle-green-hover text-white font-bold text-base transition-colors duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-recycle-green focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer";
       } else {
         card.className =
-          "bg-card-surface border border-slate-200 border-l-4 border-l-warm-amber rounded p-4 sm:p-5 flex flex-col gap-3.5 h-full transition-colors duration-150";
+          "dashboard-card dashboard-card-interactive border-l-4 border-l-warm-amber p-5 flex flex-col gap-3.5 h-full";
         statusTag.classList.remove("hidden");
         actionBtn.textContent = "Confirmar Coleta Limpa";
         actionBtn.className =
@@ -402,10 +450,7 @@ if (sessionUser) {
           statusAtual = 2;
           syncVisualState();
           updateSummaryAndCounters();
-          showFeedback(
-            `Coleta #${res.coleta_id} aceita. ${res.mensagem}`,
-            false
-          );
+          showFeedback(`Coleta #${res.coleta_id} aceita. ${res.mensagem}`, false);
         } catch (err) {
           syncVisualState();
           showFeedback(err.message || "Não foi possível aceitar a coleta.", true);
@@ -535,9 +580,7 @@ if (sessionUser) {
   (async () => {
     try {
       const me = await api.getMe();
-      if (catadorNomeEl && me?.nome) {
-        catadorNomeEl.textContent = me.nome;
-      }
+      if (me?.nome) setUserHeader(me.nome);
     } catch (err) {
       showFeedback(`Aviso ao validar perfil: ${err.message}`, true);
     }

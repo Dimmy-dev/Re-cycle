@@ -45,85 +45,111 @@
     };
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;family=Mulish:wght@700;900&amp;display=swap" rel="stylesheet">
-  <style>
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="./css/dashboard.css">
 </head>
 
 <body class="bg-canvas-bg text-deep-slate font-body antialiased min-h-screen flex flex-col">
-  <!-- Header alinhado à identidade de index.html, login.html, catador.html e cidadao.html -->
+  <!-- Barra superior da marca -->
   <header class="w-full bg-recycle-green text-on-primary-white border-b border-black/10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
-      <div class="min-w-0">
-        <a href="./index.html" class="font-display font-black text-xl sm:text-2xl tracking-tight text-white hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="./index.html" class="font-display font-black text-xl sm:text-2xl tracking-tight text-white hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm shrink-0">
           Re-Cycle DF
         </a>
-        <p class="text-sm text-white/90 leading-snug truncate">
-          Painel Empresa · <span id="empresa-nome" class="font-bold">Carregando...</span>
-        </p>
+        <span class="hidden sm:inline-block h-4 w-px bg-white/30" aria-hidden="true"></span>
+        <span class="hidden sm:inline-block text-sm font-bold text-white/95 truncate">
+          Painel Empresa
+        </span>
       </div>
 
-      <button
-        id="btn-logout"
-        type="button"
-        class="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded bg-white/15 hover:bg-white/25 text-white font-bold text-sm border border-white/30 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
-      >
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-          <polyline points="16 17 21 12 16 7"></polyline>
-          <line x1="21" y1="12" x2="9" y2="12"></line>
-        </svg>
-        <span>Sair</span>
-      </button>
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span
+            id="user-initials"
+            aria-hidden="true"
+            class="w-8 h-8 rounded-sm bg-white/20 border border-white/30 inline-flex items-center justify-center font-display font-black text-xs text-white shrink-0"
+          >PJ</span>
+          <span id="empresa-nome" class="hidden md:inline-block text-sm font-bold text-white truncate max-w-[200px]">
+            Carregando...
+          </span>
+        </div>
+
+        <button
+          id="btn-logout"
+          type="button"
+          class="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 rounded bg-white/15 hover:bg-white/25 text-white font-bold text-sm border border-white/30 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Sair</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-6">
-    <!-- Faixa Superior: Plano Mensal + Selo Comércio Amigo do Catador -->
-    <section
-      aria-labelledby="titulo-plano"
-      class="bg-card-surface border border-slate-200 border-l-4 border-l-recycle-green rounded p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-    >
-      <div class="space-y-0.5">
-        <p id="titulo-plano" class="text-xs font-bold text-muted-ink">
-          Assinatura e Selo Sustentável
+  <!-- Faixa de contexto institucional: Empresa + Plano + Selo Verde -->
+  <section class="dashboard-hero text-white pt-6 pb-12 sm:pt-7 sm:pb-14">
+    <div class="dashboard-hero-bg" aria-hidden="true"></div>
+    <div class="dashboard-hero-scrim" aria-hidden="true"></div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-5">
+      <div class="space-y-1.5">
+        <p class="text-xs font-bold text-white/75">
+          Comércio Parceiro · Distrito Federal
         </p>
-        <p class="font-display font-bold text-lg text-deep-slate">
-          <strong id="plano-saas">Carregando plano...</strong>
+        <h1 id="hero-empresa-nome" class="font-display font-black text-2xl sm:text-3xl text-white tracking-tight text-balance">
+          Painel do Comércio Parceiro
+        </h1>
+        <p class="text-sm text-white/85">
+          Assinatura: <strong id="plano-saas" class="text-white">Carregando plano...</strong>
         </p>
       </div>
 
-      <div
-        id="selo-badge"
-        class="inline-flex items-center gap-2 self-start sm:self-center px-3.5 py-2 rounded-sm border border-slate-200 bg-slate-50 text-sm font-bold text-muted-ink"
-      >
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          <polyline points="9 12 11 14 15 10"></polyline>
-        </svg>
-        <span id="selo-verde">Verificando selo...</span>
-      </div>
-    </section>
+      <div class="flex flex-wrap items-center gap-3">
+        <div
+          id="selo-badge"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-white/10 border border-white/20 text-sm font-bold text-white"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+          <span id="selo-verde">Verificando selo...</span>
+        </div>
 
+        <div class="px-4 py-2 rounded bg-white/10 border border-white/15 min-w-[112px]">
+          <p class="text-[11px] text-white/75 leading-none">Cupons ativos</p>
+          <p id="hero-cupons" class="font-display font-black text-2xl text-white leading-tight mt-0.5 tabular-nums">
+            0
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workspace principal com sobreposição editorial sutil -->
+  <main class="relative z-10 -mt-6 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
       <!-- Coluna esquerda (Desktop): Formulário Criar Novo Cupom -->
-      <section aria-labelledby="titulo-novo-cupom" class="lg:col-span-5 lg:sticky lg:top-6 bg-card-surface border border-slate-200 rounded p-5 sm:p-6 space-y-5">
-        <div class="space-y-1">
-          <h1 id="titulo-novo-cupom" class="font-display font-black text-xl sm:text-2xl text-deep-slate text-balance">
-            Criar Novo Cupom
-          </h1>
-          <p class="text-sm text-muted-ink text-pretty">
-            Publique descontos para atrair cidadãos engajados com a coleta seletiva no DF.
-          </p>
+      <section aria-labelledby="titulo-novo-cupom" class="lg:col-span-5 lg:sticky lg:top-6 dashboard-card p-5 sm:p-6 space-y-5">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-sm bg-emerald-50 border border-recycle-green/25 text-recycle-green inline-flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+          </div>
+          <div class="space-y-1">
+            <h2 id="titulo-novo-cupom" class="font-display font-black text-xl text-deep-slate text-balance">
+              Criar Novo Cupom
+            </h2>
+            <p class="text-sm text-muted-ink text-pretty">
+              Publique descontos para atrair cidadãos engajados com a coleta seletiva no DF.
+            </p>
+          </div>
         </div>
 
         <form id="voucher-form" class="space-y-4">
@@ -205,7 +231,7 @@
           </div>
 
           <!-- Prévia do cupom antes da publicação -->
-          <div id="voucher-preview" class="hidden rounded bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-deep-slate tabular-nums">
+          <div id="voucher-preview" class="hidden rounded bg-emerald-50/70 border border-recycle-green/25 px-3.5 py-2.5 text-xs sm:text-sm text-deep-slate font-medium tabular-nums">
             <p id="voucher-preview-text"></p>
           </div>
 
@@ -217,33 +243,47 @@
             Publicar Novo Cupom
           </button>
         </form>
-
-        <div
-          id="voucher-feedback"
-          role="status"
-          aria-live="polite"
-          class="hidden rounded border border-slate-200 border-l-4 bg-card-surface px-4 py-3 text-sm leading-relaxed text-pretty"
-        ></div>
       </section>
 
       <!-- Coluna direita (Desktop): Cupons Ativos da Empresa -->
-      <section aria-labelledby="titulo-meus-cupons" class="lg:col-span-7 space-y-4 min-w-0">
-        <div class="flex items-baseline justify-between gap-2">
+      <section aria-labelledby="titulo-meus-cupons" class="lg:col-span-7 space-y-3.5 min-w-0">
+        <div class="flex items-baseline justify-between gap-2 bg-card-surface border border-slate-200 rounded px-4 py-3">
           <div>
-            <h2 id="titulo-meus-cupons" class="font-display font-bold text-lg sm:text-xl text-deep-slate">
+            <h2 id="titulo-meus-cupons" class="font-display font-bold text-base sm:text-lg text-deep-slate">
               Cupons Ativos da Empresa
             </h2>
-            <p class="text-xs sm:text-sm text-muted-ink">
+            <p class="text-xs text-muted-ink">
               Visíveis imediatamente no Painel do Cidadão após a publicação.
             </p>
           </div>
-          <span id="empresa-vouchers-count" class="shrink-0 text-sm text-muted-ink tabular-nums"></span>
+          <span id="empresa-vouchers-count" class="shrink-0 text-sm font-bold text-muted-ink tabular-nums"></span>
         </div>
 
         <div id="empresa-vouchers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
       </section>
     </div>
   </main>
+
+  <!-- Toast flutuante acessível -->
+  <div
+    id="voucher-feedback"
+    role="status"
+    aria-live="polite"
+    class="hidden dashboard-toast fixed bottom-5 right-5 left-5 sm:left-auto z-50 sm:max-w-md rounded border border-slate-200 border-l-4 bg-card-surface px-4 py-3.5 text-sm text-deep-slate items-start justify-between gap-3"
+  >
+    <p id="voucher-feedback-text" class="leading-relaxed text-pretty font-medium"></p>
+    <button
+      id="btn-fechar-feedback"
+      type="button"
+      aria-label="Fechar aviso"
+      class="shrink-0 min-h-[32px] min-w-[32px] inline-flex items-center justify-center rounded-sm text-muted-ink hover:text-deep-slate hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-recycle-green cursor-pointer"
+    >
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+  </div>
 
   <footer class="w-full border-t border-slate-200 bg-card-surface mt-auto">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-ink">

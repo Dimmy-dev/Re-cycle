@@ -4,9 +4,12 @@ const sessionUser = requireAuth([4, 1]);
 
 if (sessionUser) {
   const empresaNomeEl = document.getElementById("empresa-nome");
+  const heroEmpresaNomeEl = document.getElementById("hero-empresa-nome");
+  const userInitialsEl = document.getElementById("user-initials");
   const planoSaasEl = document.getElementById("plano-saas");
   const seloVerdeEl = document.getElementById("selo-verde");
   const seloBadgeEl = document.getElementById("selo-badge");
+  const heroCuponsEl = document.getElementById("hero-cupons");
   const logoutBtn = document.getElementById("btn-logout");
 
   const voucherForm = document.getElementById("voucher-form");
@@ -16,7 +19,11 @@ if (sessionUser) {
   const validadeInput = document.getElementById("voucher-validade");
   const regrasInput = document.getElementById("voucher-regras");
   const criarBtn = document.getElementById("btn-criar-voucher");
-  const feedbackEl = document.getElementById("voucher-feedback");
+
+  const feedbackBox = document.getElementById("voucher-feedback");
+  const feedbackText = document.getElementById("voucher-feedback-text");
+  const fecharFeedbackBtn = document.getElementById("btn-fechar-feedback");
+
   const previewBox = document.getElementById("voucher-preview");
   const previewText = document.getElementById("voucher-preview-text");
 
@@ -30,13 +37,36 @@ if (sessionUser) {
   };
 
   let empresaIdAtual = null;
+  let toastTimer = null;
 
-  if (empresaNomeEl) {
-    empresaNomeEl.textContent = sessionUser.nome || "Empresa Parceira";
+  function getInitials(name, fallback = "PJ") {
+    const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return fallback;
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
+
+  function setEmpresaHeader(name) {
+    const label = name || "Empresa Parceira";
+    if (empresaNomeEl) empresaNomeEl.textContent = label;
+    if (heroEmpresaNomeEl) heroEmpresaNomeEl.textContent = label;
+    if (userInitialsEl) userInitialsEl.textContent = getInitials(label, "PJ");
+  }
+
+  setEmpresaHeader(sessionUser.nome);
 
   if (logoutBtn) {
     logoutBtn.addEventListener("click", () => logout(true));
+  }
+
+  function hideFeedback() {
+    if (!feedbackBox) return;
+    feedbackBox.classList.add("hidden");
+    feedbackBox.classList.remove("flex");
+  }
+
+  if (fecharFeedbackBtn) {
+    fecharFeedbackBtn.addEventListener("click", hideFeedback);
   }
 
   function formatBRL(value) {
@@ -54,9 +84,14 @@ if (sessionUser) {
   }
 
   function showFeedback(text, isError = false) {
-    if (!feedbackEl) return;
-    feedbackEl.textContent = text;
-    feedbackEl.classList.remove(
+    if (!feedbackBox || !feedbackText) return;
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+
+    feedbackText.textContent = text;
+    feedbackBox.classList.remove(
       "hidden",
       "border-l-recycle-green",
       "border-l-error",
@@ -65,11 +100,13 @@ if (sessionUser) {
       "text-deep-slate",
       "text-on-error"
     );
+    feedbackBox.classList.add("flex");
 
     if (isError) {
-      feedbackEl.classList.add("border-l-error", "bg-error-tint", "text-on-error");
+      feedbackBox.classList.add("border-l-error", "bg-error-tint", "text-on-error");
     } else {
-      feedbackEl.classList.add("border-l-recycle-green", "bg-card-surface", "text-deep-slate");
+      feedbackBox.classList.add("border-l-recycle-green", "bg-card-surface", "text-deep-slate");
+      toastTimer = setTimeout(hideFeedback, 6000);
     }
   }
 
@@ -97,7 +134,7 @@ if (sessionUser) {
 
   function createSkeletonCard() {
     const card = document.createElement("div");
-    card.className = "bg-card-surface border border-slate-200 rounded p-4 sm:p-5 space-y-3 animate-pulse min-h-[160px] flex flex-col justify-between";
+    card.className = "dashboard-card p-5 space-y-3 animate-pulse min-h-[168px] flex flex-col justify-between";
     card.setAttribute("aria-hidden", "true");
 
     const top = document.createElement("div");
@@ -137,14 +174,17 @@ if (sessionUser) {
         ? vouchers.filter((v) => Number(v.empresa_id) === Number(empresaIdAtual))
         : vouchers;
 
+    const total = filtrados ? filtrados.length : 0;
     if (vouchersCountEl) {
-      const n = filtrados ? filtrados.length : 0;
-      vouchersCountEl.textContent = n === 1 ? "1 cupom ativo" : `${n} cupons ativos`;
+      vouchersCountEl.textContent = total === 1 ? "1 cupom ativo" : `${total} cupons ativos`;
+    }
+    if (heroCuponsEl) {
+      heroCuponsEl.textContent = String(total);
     }
 
-    if (!filtrados || filtrados.length === 0) {
+    if (total === 0) {
       const empty = document.createElement("div");
-      empty.className = "col-span-full bg-card-surface border border-slate-200 rounded p-6 text-center space-y-1";
+      empty.className = "col-span-full dashboard-card p-6 text-center space-y-1";
       const t = document.createElement("p");
       t.className = "font-display font-bold text-base text-deep-slate";
       t.textContent = "Nenhum cupom ativo cadastrado ainda";
@@ -159,7 +199,7 @@ if (sessionUser) {
 
     filtrados.forEach((v) => {
       const card = document.createElement("article");
-      card.className = "bg-card-surface border border-slate-200 rounded p-4 sm:p-5 flex flex-col gap-3 h-full";
+      card.className = "dashboard-card dashboard-card-interactive p-5 flex flex-col gap-3 h-full";
 
       // Topo: #ID + Título | Desconto em destaque
       const headerRow = document.createElement("div");
@@ -169,7 +209,7 @@ if (sessionUser) {
       titleGroup.className = "min-w-0 space-y-0.5";
 
       const idEl = document.createElement("p");
-      idEl.className = "text-xs text-muted-ink tabular-nums";
+      idEl.className = "text-xs font-bold text-muted-ink tabular-nums";
       idEl.textContent = `Cupom #${v.id}`;
 
       const titleEl = document.createElement("h3");
@@ -183,11 +223,11 @@ if (sessionUser) {
       descontoGroup.className = "shrink-0 text-right";
 
       const descontoVal = document.createElement("p");
-      descontoVal.className = "font-display font-black text-lg text-recycle-green leading-none tabular-nums";
+      descontoVal.className = "font-display font-black text-xl text-recycle-green leading-none tabular-nums";
       descontoVal.textContent = formatBRL(v.valor_desconto);
 
       const descontoLbl = document.createElement("p");
-      descontoLbl.className = "text-[11px] text-muted-ink mt-1";
+      descontoLbl.className = "text-[11px] font-bold text-muted-ink mt-1";
       descontoLbl.textContent = "de desconto";
 
       descontoGroup.appendChild(descontoVal);
@@ -293,9 +333,7 @@ if (sessionUser) {
       const me = await api.getMe();
       empresaIdAtual = me?.empresa_id ?? null;
 
-      if (empresaNomeEl) {
-        empresaNomeEl.textContent = me?.nome_fantasia || me?.nome || sessionUser.nome;
-      }
+      setEmpresaHeader(me?.nome_fantasia || me?.nome || sessionUser.nome);
 
       if (planoSaasEl) {
         const planoTexto = PLANOS[Number(me?.plano_saas)] || "Plano Mensal Ativo";
@@ -304,23 +342,21 @@ if (sessionUser) {
 
       if (seloVerdeEl && seloBadgeEl) {
         seloBadgeEl.classList.remove(
-          "border-slate-200",
-          "bg-slate-50",
-          "text-muted-ink",
-          "border-recycle-green/30",
-          "bg-emerald-50",
-          "text-recycle-green",
-          "border-warm-amber/30",
-          "bg-warm-amber-tint",
-          "text-on-amber-tint"
+          "bg-white/10",
+          "border-white/20",
+          "text-white",
+          "bg-recycle-green/25",
+          "border-recycle-green/60",
+          "bg-warm-amber/25",
+          "border-warm-amber/60"
         );
 
         if (me?.selo_verde) {
-          seloVerdeEl.textContent = 'Selo Ativo · Comércio Amigo do Catador';
-          seloBadgeEl.classList.add("border-recycle-green/30", "bg-emerald-50", "text-recycle-green");
+          seloVerdeEl.textContent = "Selo Ativo · Comércio Amigo do Catador";
+          seloBadgeEl.classList.add("bg-recycle-green/25", "border-recycle-green/60", "text-white");
         } else {
           seloVerdeEl.textContent = "Selo Verde · Pendente";
-          seloBadgeEl.classList.add("border-warm-amber/30", "bg-warm-amber-tint", "text-on-amber-tint");
+          seloBadgeEl.classList.add("bg-warm-amber/25", "border-warm-amber/60", "text-white");
         }
       }
     } catch (err) {

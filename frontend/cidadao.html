@@ -6,18 +6,91 @@
   <title>Re-Cycle DF — Painel Pessoa Física</title>
   <link rel="stylesheet" href="./css/style.css">
 </head>
-<body data-allowed-roles="3,1">
+<body>
   <div class="app-container">
     <header class="app-header">
-      <h1 class="brand-title">Painel Cidadão (PF)</h1>
-      <p id="user-info">Verificando sessão...</p>
-      <p id="auth-status"></p>
-      <button id="btn-logout" type="button" style="margin-top:0.75rem;">Sair</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+        <div>
+          <h1 class="brand-title">Painel Cidadão (PF)</h1>
+          <p id="user-name">Carregando usuário...</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <div>
+            <small>Saldo atual:</small><br>
+            <strong id="saldo-pontos" style="font-size:1.25rem;">0.00 pts</strong>
+          </div>
+          <button id="btn-logout" type="button">Sair</button>
+        </div>
+      </div>
     </header>
+
     <main class="app-main">
-      <p>Estrutura protegida por RBAC (role = 3 PF) — pronta para o Card 8.</p>
+      <!-- 1. Formulário: Descartar Material Limpo -->
+      <section class="status-box" aria-labelledby="titulo-descarte">
+        <h2 id="titulo-descarte" style="margin-bottom:0.75rem;">Descartar Material Limpo</h2>
+
+        <form id="descarte-form" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <label style="display:flex; flex-direction:column; gap:0.25rem;">
+            <span>Material (catálogo da API)</span>
+            <select id="material-id" required>
+              <option value="">Carregando materiais...</option>
+            </select>
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:0.25rem;">
+            <span>Peso estimado (kg)</span>
+            <input id="peso-estimado" type="number" step="0.1" min="0.1" max="5000" placeholder="Ex.: 5.0" required>
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:0.25rem;">
+            <span>Região do DF</span>
+            <select id="regiao-df" required>
+              <option value="Asa Sul">Asa Sul</option>
+              <option value="Asa Norte">Asa Norte</option>
+              <option value="Águas Claras">Águas Claras</option>
+              <option value="Taguatinga">Taguatinga</option>
+              <option value="Guará">Guará</option>
+              <option value="Sudoeste">Sudoeste</option>
+              <option value="Lago Sul">Lago Sul</option>
+              <option value="Ceilândia">Ceilândia</option>
+            </select>
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:0.25rem;">
+            <span>Título do local (opcional)</span>
+            <input id="titulo-local" type="text" maxlength="120" placeholder="Ex.: Portaria Bloco B">
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:0.25rem;">
+            <span>Endereço de retirada</span>
+            <input id="endereco-texto" type="text" minlength="3" maxlength="255" placeholder="Ex.: SQS 204 Bloco B" required>
+          </label>
+
+          <button id="btn-descartar" type="submit">Registrar Descarte Limpo</button>
+        </form>
+
+        <p id="descarte-feedback" class="status-box" hidden style="margin-top:0.75rem;"></p>
+      </section>
+
+      <!-- 2. Cupons Disponíveis -->
+      <section aria-labelledby="titulo-cupons" style="display:flex; flex-direction:column; gap:0.75rem;">
+        <h2 id="titulo-cupons">Cupons Disponíveis</h2>
+        <p id="resgate-feedback" class="status-box" hidden></p>
+        <div id="vouchers-list" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <p>Carregando cupons...</p>
+        </div>
+      </section>
+
+      <!-- 3. Meus Cupons Resgatados -->
+      <section aria-labelledby="titulo-resgates" style="display:flex; flex-direction:column; gap:0.75rem;">
+        <h2 id="titulo-resgates">Meus Cupons Resgatados</h2>
+        <div id="resgates-list" style="display:flex; flex-direction:column; gap:0.5rem;">
+          <p>Carregando histórico...</p>
+        </div>
+      </section>
     </main>
   </div>
-  <script type="module" src="./js/page-guard.js"></script>
+
+  <script type="module" src="./js/cidadao.js"></script>
 </body>
 </html>

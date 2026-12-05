@@ -6,18 +6,72 @@
   <title>Re-Cycle DF — Painel Empresa (PJ)</title>
   <link rel="stylesheet" href="./css/style.css">
 </head>
-<body data-allowed-roles="4,1">
+<body>
   <div class="app-container">
     <header class="app-header">
-      <h1 class="brand-title">Painel Empresa (PJ)</h1>
-      <p id="user-info">Verificando sessão...</p>
-      <p id="auth-status"></p>
-      <button id="btn-logout" type="button" style="margin-top:0.75rem;">Sair</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+        <div>
+          <h1 class="brand-title">Painel Empresa (PJ)</h1>
+          <p id="empresa-nome">Carregando empresa...</p>
+        </div>
+        <button id="btn-logout" type="button">Sair</button>
+      </div>
     </header>
+
     <main class="app-main">
-      <p>Estrutura protegida por RBAC (role = 4 PJ) — pronta para o Card 10.</p>
+      <!-- Card Superior: Plano Mensal + Selo Comércio Amigo do Catador -->
+      <section class="status-box" aria-labelledby="titulo-plano" style="border-color: var(--color-primary);">
+        <h2 id="titulo-plano" style="margin-bottom:0.5rem;">Assinatura e Selo Sustentável</h2>
+        <p><strong id="plano-saas">Carregando plano...</strong></p>
+        <p id="selo-verde" style="color: var(--color-primary); font-weight:700; margin-top:0.25rem;">Verificando selo...</p>
+      </section>
+
+      <!-- Formulário: Criar Novo Cupom (POST /vouchers) -->
+      <section class="status-box" aria-labelledby="titulo-novo-cupom">
+        <h2 id="titulo-novo-cupom" style="margin-bottom:0.75rem;">Criar Novo Cupom de Desconto</h2>
+
+        <form id="voucher-form" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <label style="display:flex; flex-direction:column; gap:0.25rem;">
+            <span>Título do cupom</span>
+            <input id="voucher-titulo" type="text" minlength="3" maxlength="120" placeholder="Ex.: R$ 20,00 OFF no Jantar" required>
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:0.25rem;">
+            <span>Valor do desconto (R$)</span>
+            <input id="voucher-desconto" type="number" step="0.5" min="1" max="10000" placeholder="Ex.: 20.00" required>
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:0.25rem;">
+            <span>Custo em pontos</span>
+            <input id="voucher-custo" type="number" step="1" min="1" max="100000" placeholder="Ex.: 120" required>
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:0.25rem;">
+            <span>Validade após resgate (dias)</span>
+            <input id="voucher-validade" type="number" min="1" max="365" value="30" required>
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:0.25rem;">
+            <span>Regras de uso (opcional)</span>
+            <input id="voucher-regras" type="text" maxlength="255" placeholder="Ex.: Consumo mínimo de R$ 50,00.">
+          </label>
+
+          <button id="btn-criar-voucher" type="submit">Publicar Novo Cupom</button>
+        </form>
+
+        <p id="voucher-feedback" class="status-box" role="status" aria-live="polite" hidden style="margin-top:0.75rem;"></p>
+      </section>
+
+      <!-- Lista de Cupons Ativos da Empresa -->
+      <section aria-labelledby="titulo-meus-cupons" style="display:flex; flex-direction:column; gap:0.75rem;">
+        <h2 id="titulo-meus-cupons">Cupons Ativos da Empresa</h2>
+        <div id="empresa-vouchers-list" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <p>Carregando cupons...</p>
+        </div>
+      </section>
     </main>
   </div>
-  <script type="module" src="./js/page-guard.js"></script>
+
+  <script type="module" src="./js/empresa.js"></script>
 </body>
 </html>
